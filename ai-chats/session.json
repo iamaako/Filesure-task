@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataModelVersion": 1,
+  "id": "sess_5683c360-8b14-46c4-aebc-0493b06bfa53",
+  "title": "Build Company Search With Fuzzy Matching",
+  "agentMode": "vibe",
+  "workspacePaths": [
+    "c:\\Users\\AARIF\\Downloads\\Filesure Task"
+  ],
+  "rootPaths": [
+    "c:\\Users\\AARIF\\Downloads\\Filesure Task"
+  ],
+  "createdAt": "2026-12-24T08:05:26.774Z",
+  "lastModifiedAt": "2026-12-24T09:32:02.380Z",
+  "modelId": "claude-sonnet-5.5",
+  "modelNamedBy": {
+    "modelId": "claude-sonnet-5.5",
+    "by": "client"
+  },
+  "autopilot": true,
+  "approveForMe": true,
+  "workflowLaunch": "when-asked",
+  "effortLevel": "high",
+  "contextSnapshotModelDisplay": {
+    "modelId": "claude-sonnet-5.5",
+    "display": "Claude Sonnet 5.5"
+  },
+  "skillCatalogueContextWindow": {
+    "modelId": "claude-sonnet-5.5"
+  },
+  "semanticReviewEnabled": true,
+  "disableAutoCompaction": false,
+  "ftaEnabled": false,
+  "workflowsEnabled": false,
+  "codeReviewEnabled": false,
+  "specPlanEnabled": false,
+  "specWorkflow": "quick",
+  "specSkipClarificationEnabled": true,
+  "memoryConfig": {
+    "mode": "read_write",
+    "reflection": true
+  },
+  "memoryConfigSource": "explicit",
+  "memoryToolProfile": "legacy",
+  "cloudLearnings": "off",
+  "status": "idle",
+  "_meta": {
+    "kiro": {
+      "policyPreset": [
+        "edit-workspace"
+      ],
+      "shellType": "powershell",
+      "settings": {
+        "workflows": {
+          "enabled": false
+        },
+        "goal": {
+          "enabled": false
+        },
+        "codeReview": {
+          "enabled": false
+        },
+        "compaction": {
+          "enabled": false,
+          "autoCompactionThreshold": 80
+        }
+      }
+    }
+  }
+}
