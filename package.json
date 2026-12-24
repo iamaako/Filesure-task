@@ -1,0 +1,11 @@
+{
+  "name": "filesure-company-search",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Company search over 600 made-up Indian companies",
+  "scripts": {
+    "test": "node --test tests/search.test.mjs",
+    "build:data": "node scripts/build-data.mjs"
+  },
+  "license": "MIT"
+}

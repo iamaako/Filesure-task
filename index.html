@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company search · FileSure</title>
+  <meta name="description" content="Search Indian companies by name, former name or company number (CIN). Finds the right company even when the spelling is off.">
+  <meta name="theme-color" content="#312e81">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23312e81'/%3E%3Cpath d='M10 9h12v3.2H13.4v3.1h7.4v3.1h-7.4V23H10z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#results-heading">Skip to results</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="FileSure company search, home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M10 9h12v3.2H13.4v3.1h7.4v3.1h-7.4V23H10z" fill="#fff"/></svg>
+        <span class="brand-name">FileSure</span>
+      </a>
+      <p class="sample-note"><span class="sample-dot" aria-hidden="true"></span><span>Sample data<span class="sample-long">: 600 made-up companies</span></span></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="wrap">
+        <h1 id="page-title">Find a company</h1>
+        <p class="lede">Search by company name, former name or company number. The spelling doesn’t have to be exact.</p>
+
+        <form class="search" id="search-form" role="search" autocomplete="off">
+          <label class="sr-only" for="q">Search companies by name, former name or company number</label>
+          <div class="search-box" id="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.2 16.2 4.3 4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="q" name="q" type="search" maxlength="120" inputmode="search" enterkeyhint="search"
+                   autocapitalize="off" autocorrect="off" spellcheck="false"
+                   placeholder="Name, former name or CIN" aria-describedby="q-note">
+            <button class="clear-btn" id="clear" type="button" aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <p class="q-note" id="q-note">Press <kbd>/</kbd> to search from anywhere.</p>
+        </form>
+
+        <div class="examples" id="examples">
+          <p class="examples-title">Try one of these</p>
+          <ul class="example-list">
+            <li><button type="button" class="example" data-q="Kaveria Tradng"><span class="example-kind">Spelling mistake</span><span class="example-text">Kaveria Tradng</span></button></li>
+            <li><button type="button" class="example" data-q="Everline Foods"><span class="example-kind">Former name</span><span class="example-text">Everline Foods</span></button></li>
+            <li><button type="button" class="example" data-q="U16488TG1997PTC100685"><span class="example-kind">Company number</span><span class="example-text mono">U16488TG1997PTC100685</span></button></li>
+            <li><button type="button" class="example" data-q="blue peak infra"><span class="example-kind">Words split differently</span><span class="example-text">blue peak infra</span></button></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-wrap" aria-label="Filters">
+      <div class="wrap controls">
+        <div class="field field-status">
+          <span class="field-label" id="status-label">Status</span>
+          <div class="chips" id="status-chips" role="group" aria-labelledby="status-label"></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="state">State</label>
+          <div class="select-wrap"><select id="state"></select></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="sort">Sort by</label>
+          <div class="select-wrap"><select id="sort"></select></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-section" aria-labelledby="results-heading">
+      <div class="wrap">
+        <div class="results-head">
+          <h2 id="results-heading" class="summary" tabindex="-1"></h2>
+          <div class="results-actions">
+            <button type="button" class="link-btn" id="reset" hidden>Clear filters</button>
+            <button type="button" class="btn" id="csv">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="csv-label">Download CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="notice" class="notice" hidden></div>
+
+        <div class="panel" id="list-panel">
+          <div class="list-head" aria-hidden="true">
+            <span class="lh-main">Company</span>
+            <span class="lh-state">State</span>
+            <span class="lh-inc">Incorporated</span>
+            <span class="lh-cap">Paid-up capital</span>
+            <span class="lh-status">Status</span>
+          </div>
+          <ol class="company-list" id="results"></ol>
+        </div>
+
+        <div class="empty" id="empty" hidden></div>
+
+        <div class="more" id="more-wrap" hidden>
+          <button type="button" class="btn btn-secondary" id="more"></button>
+        </div>
+      </div>
+    </section>
+
+    <noscript><div class="wrap"><p class="notice">This search needs JavaScript. You can still <a href="companies.csv">download the full list as CSV</a>.</p></div></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>All 600 companies on this page are made up for a demonstration. They are not records from the Ministry of Corporate Affairs.</p>
+    </div>
+  </footer>
+
+  <div class="sr-only" id="announce" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
