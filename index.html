@@ -3,86 +3,217 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Company search · FileSure</title>
+  <title>FileSure · The Register of Indian Companies</title>
   <meta name="description" content="Search Indian companies by name, former name or company number (CIN). Finds the right company even when the spelling is off.">
-  <meta name="theme-color" content="#312e81">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23312e81'/%3E%3Cpath d='M10 9h12v3.2H13.4v3.1h7.4v3.1h-7.4V23H10z' fill='%23fff'/%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#1b1713">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b1713'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23f3ead3' stroke-width='1.6'/%3E%3Cpath d='M22 16H44V25.5H41L40 21H31V29.5H36L36.6 27H39.6V36H36.6L36 33H31V42H35V47H21V42H25V21H22Z' fill='%23f3ead3'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/source-serif-4-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/playfair-display-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/unifrakturcook-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- Icon and logo sprite. Icons are 24x24 line drawings; the seal is the FileSure mark. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="logo-seal" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="30" fill="currentColor"/>
+        <circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--seal-fg,#f3ead3)" stroke-width="1.4"/>
+        <circle cx="32" cy="32" r="22.5" fill="none" style="stroke:var(--seal-fg,#f3ead3)" stroke-width="0.9" stroke-dasharray="1.2 2.2"/>
+        <path d="M22 16H44V25.5H41L40 21H31V29.5H36L36.6 27H39.6V36H36.6L36 33H31V42H35V47H21V42H25V21H22Z" style="fill:var(--seal-fg,#f3ead3)"/>
+        <path d="m32 7.6 1.1 2.3 2.5.3-1.8 1.8.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.8 2.5-.3z" style="fill:var(--seal-fg,#f3ead3)" transform="translate(0 -1.2) scale(1)"/>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19.5h14"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6M3.6 4.4V9H8.2M12 7.6V12l3 2"/></symbol>
+      <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10.2 4 8.6 20M15.4 4l-1.6 16"/></symbol>
+      <symbol id="i-spell" viewBox="0 0 24 24"><path d="m3 18 5-12 5 12M5.2 14h5.6M15 14.5l2.7 2.7L22 11.5"/></symbol>
+      <symbol id="i-building" viewBox="0 0 24 24"><path d="M4.5 20.5V6.5L12 3.5l7.5 3v14M2.5 20.5h19M8.5 9.5h2M13.5 9.5h2M8.5 13.5h2M13.5 13.5h2M10.2 20.5v-3.2h3.6v3.2"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-5.4-6.5-11a6.5 6.5 0 0 1 13 0c0 5.6-6.5 11-6.5 11z"/><circle cx="12" cy="10.4" r="2.3"/></symbol>
+      <symbol id="i-twins" viewBox="0 0 24 24"><path d="M9 3.5h9.5a2 2 0 0 1 2 2V15M3.5 9.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5.5 5.5 5.5-5.5 5.5"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.2"/></symbol>
+      <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6 3.5h8.5L19 8v12.5H6zM14 3.5V8.5h5M9 13h7M9 16.5h7"/></symbol>
+    </defs>
+  </svg>
+
   <a class="skip-link" href="#results-heading">Skip to results</a>
 
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="./" aria-label="FileSure company search, home">
-        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M10 9h12v3.2H13.4v3.1h7.4v3.1h-7.4V23H10z" fill="#fff"/></svg>
-        <span class="brand-name">FileSure</span>
-      </a>
-      <p class="sample-note"><span class="sample-dot" aria-hidden="true"></span><span>Sample data<span class="sample-long">: 600 made-up companies</span></span></p>
-    </div>
-  </header>
+  <div class="sheet">
+    <!-- ================= MASTHEAD ================= -->
+    <header class="masthead">
+      <div class="mast-strip">
+        <span class="strip-left">Vol. I &middot; No. 600</span>
+        <time class="strip-date" id="today"></time>
+        <span class="strip-right">Free edition &middot; Sample data</span>
+      </div>
 
-  <main>
-    <section class="hero" aria-labelledby="page-title">
-      <div class="wrap">
-        <h1 id="page-title">Find a company</h1>
-        <p class="lede">Search by company name, former name or company number. The spelling doesn’t have to be exact.</p>
+      <div class="mast-main">
+        <p class="ear ear-left"><strong>Every company, on file.</strong> Names, former names and company numbers, searched in one go.</p>
+        <a class="brand" href="./" aria-label="FileSure, the register of Indian companies. Home">
+          <svg class="seal" width="64" height="64" aria-hidden="true"><use href="#logo-seal"/></svg>
+          <span class="brand-name">FileSure</span>
+        </a>
+        <p class="ear ear-right"><strong>Sample edition.</strong> All 600 companies here are made up. None are MCA records.</p>
+      </div>
+
+      <p class="mast-tagline"><span>The Register of Indian Companies</span></p>
+
+      <nav class="mast-nav" aria-label="Page sections">
+        <a href="#top">Search</a>
+        <a href="#landing" id="nav-landing">In this edition</a>
+        <a href="#register">The Register</a>
+        <button type="button" class="nav-link" id="nav-csv">Download CSV</button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- ================= HERO + SEARCH ================= -->
+      <section class="hero" aria-labelledby="page-title">
+        <p class="kicker"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Company search</p>
+        <h1 id="page-title">Find any company.<br><em>Spelling optional.</em></h1>
+        <p class="lede">Type a company name, an old name it went by, or its company number. We’ll find it even if you spell it the way you hear it.</p>
 
         <form class="search" id="search-form" role="search" autocomplete="off">
-          <label class="sr-only" for="q">Search companies by name, former name or company number</label>
+          <label class="search-label" for="q">Search the register</label>
           <div class="search-box" id="search-box">
-            <svg class="search-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.2 16.2 4.3 4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
             <input id="q" name="q" type="search" maxlength="120" inputmode="search" enterkeyhint="search"
                    autocapitalize="off" autocorrect="off" spellcheck="false"
-                   placeholder="Name, former name or CIN" aria-describedby="q-note">
+                   placeholder="Name, old name or CIN" aria-describedby="q-note">
             <button class="clear-btn" id="clear" type="button" aria-label="Clear search" hidden>
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
             </button>
+            <button class="search-go" type="submit"><span>Search</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
-          <p class="q-note" id="q-note">Press <kbd>/</kbd> to search from anywhere.</p>
+          <p class="q-note" id="q-note"></p>
         </form>
 
         <div class="examples" id="examples">
-          <p class="examples-title">Try one of these</p>
+          <span class="examples-title">Try:</span>
           <ul class="example-list">
-            <li><button type="button" class="example" data-q="Kaveria Tradng"><span class="example-kind">Spelling mistake</span><span class="example-text">Kaveria Tradng</span></button></li>
-            <li><button type="button" class="example" data-q="Everline Foods"><span class="example-kind">Former name</span><span class="example-text">Everline Foods</span></button></li>
-            <li><button type="button" class="example" data-q="U16488TG1997PTC100685"><span class="example-kind">Company number</span><span class="example-text mono">U16488TG1997PTC100685</span></button></li>
-            <li><button type="button" class="example" data-q="blue peak infra"><span class="example-kind">Words split differently</span><span class="example-text">blue peak infra</span></button></li>
+            <li><button type="button" class="example" data-q="Kaveria Tradng" title="A spelling mistake">Kaveria Tradng</button></li>
+            <li><button type="button" class="example" data-q="Everline Foods" title="A former name">Everline Foods</button></li>
+            <li><button type="button" class="example" data-q="U16488TG1997PTC100685" title="A company number"><span class="mono">U16488TG1997PTC100685</span></button></li>
+            <li><button type="button" class="example" data-q="blue peak infra" title="Words split differently">blue peak infra</button></li>
           </ul>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="controls-wrap" aria-label="Filters">
-      <div class="wrap controls">
-        <div class="field field-status">
-          <span class="field-label" id="status-label">Status</span>
-          <div class="chips" id="status-chips" role="group" aria-labelledby="status-label"></div>
+      <!-- ================= LANDING: BENTO GRID ================= -->
+      <section class="landing" id="landing" aria-labelledby="landing-title">
+        <div class="section-head">
+          <p class="kicker">Inside</p>
+          <h2 id="landing-title">In this edition</h2>
+          <p class="section-sub">Six things worth knowing before you search.</p>
         </div>
-        <div class="field">
-          <label class="field-label" for="state">State</label>
-          <div class="select-wrap"><select id="state"></select></div>
-        </div>
-        <div class="field">
-          <label class="field-label" for="sort">Sort by</label>
-          <div class="select-wrap"><select id="sort"></select></div>
-        </div>
-      </div>
-    </section>
 
-    <section class="results-section" aria-labelledby="results-heading">
-      <div class="wrap">
-        <div class="results-head">
-          <h2 id="results-heading" class="summary" tabindex="-1"></h2>
-          <div class="results-actions">
-            <button type="button" class="link-btn" id="reset" hidden>Clear filters</button>
-            <button type="button" class="btn" id="csv">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span id="csv-label">Download CSV</span>
-            </button>
+        <div class="bento">
+          <!-- A: spelling desk, live typewriter -->
+          <article class="tile tile-spell">
+            <p class="tile-kicker"><svg class="icon" aria-hidden="true"><use href="#i-spell"/></svg>The spelling desk</p>
+            <h3>Typed it wrong? <em>We’ll still find it.</em></h3>
+            <div class="typer" aria-hidden="true">
+              <p class="typer-label">You type</p>
+              <p class="typer-input"><span id="tw-text"></span><span class="caret"></span></p>
+              <p class="typer-label">We find</p>
+              <p class="typer-result" id="tw-result"></p>
+            </div>
+            <button type="button" class="btn btn-primary" id="tw-try">Try this search <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </article>
+
+          <!-- B: numbers -->
+          <article class="tile tile-ink tile-stats">
+            <p class="tile-kicker"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg>On file today</p>
+            <dl class="stats">
+              <div><dt>companies</dt><dd id="st-companies">600</dd></div>
+              <div><dt>states</dt><dd id="st-states">10</dd></div>
+              <div><dt>incorporated</dt><dd id="st-years">1985–2024</dd></div>
+            </dl>
+          </article>
+
+          <!-- C: former names -->
+          <article class="tile tile-former">
+            <p class="tile-kicker"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>Former names</p>
+            <h3>Renamed? <em>Still on file.</em></h3>
+            <p><strong>Quillon Agro India Private Limited</strong> used to be <em>Everline Foods Pvt Ltd</em>. Search either one and you land on the same company.</p>
+            <button type="button" class="btn" data-go-q="Everline Foods">Search “Everline Foods” <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </article>
+
+          <!-- D: status -->
+          <article class="tile tile-status">
+            <p class="tile-kicker"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg>Standing of the register</p>
+            <h3>Who is still <em>in business?</em></h3>
+            <div class="statusbar" id="statusbar" role="group" aria-label="Companies by status. Select one to list them."></div>
+            <ul class="legend" id="legend"></ul>
+          </article>
+
+          <!-- E: CSV -->
+          <article class="tile tile-csv">
+            <p class="tile-kicker"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Take-away</p>
+            <h3>The whole register <em>in a spreadsheet.</em></h3>
+            <p>One click gives you all 600 companies as CSV. Filter first and you get only those rows.</p>
+            <button type="button" class="btn btn-primary" id="csv-all"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download all 600 (CSV)</button>
+          </article>
+
+          <!-- F: CIN -->
+          <article class="tile tile-cin">
+            <p class="tile-kicker"><svg class="icon" aria-hidden="true"><use href="#i-hash"/></svg>Company numbers</p>
+            <h3>Read a CIN <em>at a glance.</em></h3>
+            <div class="cin-anatomy" id="cin-anatomy" role="img" aria-label="A company number split into its six parts"></div>
+            <p>Paste all 21 characters, or only the last six digits.</p>
+            <button type="button" class="btn" data-go-q="100685">Try “100685” <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </article>
+
+          <!-- G: look-alikes -->
+          <article class="tile tile-twins">
+            <p class="tile-kicker"><svg class="icon" aria-hidden="true"><use href="#i-twins"/></svg>Look-alikes</p>
+            <h3>Same name, <em>different company.</em></h3>
+            <p id="twins-text"></p>
+            <ul class="twin-stamps" id="twin-stamps" aria-label="States of the look-alike companies"></ul>
+            <button type="button" class="btn" id="twins-go">Compare them side by side <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </article>
+
+          <!-- H: states -->
+          <article class="tile tile-states">
+            <p class="tile-kicker"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>By state</p>
+            <h3>Where they’re <em>registered.</em></h3>
+            <ul class="ledger" id="ledger"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= THE REGISTER ================= -->
+      <section class="register" id="register" aria-labelledby="results-heading">
+        <div class="section-head">
+          <p class="kicker">The Register</p>
+          <h2 class="summary" id="results-heading" tabindex="-1"></h2>
+        </div>
+
+        <div class="controls" role="region" aria-label="Filters">
+          <div class="field field-status">
+            <span class="field-label" id="status-label">Status</span>
+            <div class="chips" id="status-chips" role="group" aria-labelledby="status-label"></div>
           </div>
+          <div class="field">
+            <label class="field-label" for="state">State</label>
+            <div class="select-wrap"><select id="state"></select></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sort">Sort by</label>
+            <div class="select-wrap"><select id="sort"></select></div>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <button type="button" class="link-btn" id="reset" hidden>Clear filters</button>
+          <button type="button" class="btn btn-primary" id="csv">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+            <span id="csv-label">Download CSV</span>
+          </button>
         </div>
 
         <div id="notice" class="notice" hidden></div>
@@ -101,19 +232,18 @@
         <div class="empty" id="empty" hidden></div>
 
         <div class="more" id="more-wrap" hidden>
-          <button type="button" class="btn btn-secondary" id="more"></button>
+          <button type="button" class="btn" id="more"></button>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <noscript><div class="wrap"><p class="notice">This search needs JavaScript. You can still <a href="companies.csv">download the full list as CSV</a>.</p></div></noscript>
-  </main>
+      <noscript><p class="notice">This search needs JavaScript. You can still <a href="companies.csv">download the full list as CSV</a>.</p></noscript>
+    </main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <p>All 600 companies on this page are made up for a demonstration. They are not records from the Ministry of Corporate Affairs.</p>
-    </div>
-  </footer>
+    <footer class="colophon">
+      <svg class="seal seal-sm" width="40" height="40" aria-hidden="true"><use href="#logo-seal"/></svg>
+      <p><strong>FileSure Register, sample edition.</strong> All 600 companies on this page are made up for a demonstration. They are not records from the Ministry of Corporate Affairs.</p>
+    </footer>
+  </div>
 
   <div class="sr-only" id="announce" role="status" aria-live="polite"></div>
 

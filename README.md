@@ -2,7 +2,9 @@
 
 A search page over 600 made-up Indian companies. It finds the right company by current name, former name or company number (CIN), even when the spelling is off.
 
-Plain HTML, CSS and JavaScript. No framework, no build step, no network calls. The Inter font is bundled.
+Plain HTML, CSS and JavaScript. No framework, no build step, no network calls. All fonts are bundled (`fonts/LICENSES.md`).
+
+The look is an old newspaper: cream paper, ink-black type, a blackletter masthead, ruled columns and rubber-stamp status badges. The top of the page is a landing page with a bento grid of six tiles. Once you search, the tiles step aside and the results move up.
 
 ## Run it
 
@@ -19,7 +21,7 @@ npm test
 | File | What it does |
 | --- | --- |
 | `index.html` | Page structure |
-| `css/styles.css` | All styling. Phone first, table layout from 980px |
+| `css/styles.css` | All styling. Phone first, bento grid from 640px, table layout from 1020px |
 | `js/search.js` | Search engine. No DOM, so it runs in Node for tests |
 | `js/app.js` | Rendering, filters, sort, CSV download, URL state |
 | `js/data.js` | The 600 companies, generated from `companies.csv` |
@@ -43,7 +45,10 @@ What the data forced:
 
 ## Design decisions
 
-- The empty page shows four clickable examples (a spelling mistake, a former name, a company number, split words) so a first-time visitor sees what the search can do without reading anything.
+- The logo is a round seal with a slab-serif F, drawn as an SVG. The icons are one hand-drawn line set in a single sprite at the top of `index.html`.
+- The landing tiles are real, not mock-ups. The typewriter tile types searches and shows what the search engine returns. The status bar, state ledger, look-alikes and company-number tiles are all computed from the data, and each one is a shortcut into the results.
+- The empty page also has four clickable examples (a spelling mistake, a former name, a company number, split words) so a first-time visitor sees what the search can do without reading anything.
+- Status is a rubber stamp in four ink colours. The word is always printed, so colour is never the only signal.
 - Matched words are highlighted. A solid highlight is an exact match and a dotted underline is a close spelling. When nothing matches exactly, the page says so and offers the corrected spelling.
 - Status is shown as a coloured dot plus a text label, never colour alone.
 - Filter counts update with the search, so a click never leads to an empty list by surprise. When filters hide every match, the page says so and offers to clear them.
@@ -56,6 +61,7 @@ What the data forced:
 - A test that "infra" must never match "Indrayani" failed. The half-typed-word rule compared "infra" with "indra". Fuzzy prefix matching now needs 6 or more letters and the same first letter.
 - The same test failed again through the glued-words fallback, so that fallback now needs 8 or more letters.
 - In the first browser screenshot the header read "Sample data  : 600 made-up companies" and one filter chip wrapped alone onto a second line. Both were fixed.
+- During the vintage redesign, a PowerShell find-and-replace on `app.js` re-saved the file in the wrong encoding. Every rupee sign turned into "â‚¹" and curly quotes broke. The screenshot showed it, and the bad byte sequences were repaired exactly and checked afterwards. Edits to files with non-ASCII text now go through the editor tool, not PowerShell.
 
 The 600-company test searches every company by its name, its lower-case name, its name with a dropped letter, its name with swapped letters, its former name, and its CIN.
 

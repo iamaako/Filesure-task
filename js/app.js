@@ -32,7 +32,9 @@
     summary: $('results-heading'), reset: $('reset'), csv: $('csv'), csvLabel: $('csv-label'),
     notice: $('notice'), panel: $('list-panel'), list: $('results'), empty: $('empty'),
     moreWrap: $('more-wrap'), more: $('more'), announce: $('announce'),
+    landing: $('landing'), register: $('register'),
   };
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const state = { q: '', statuses: new Set(), state: '', sort: null, shown: PAGE_SIZE };
   let current = { rows: [], total: 0 }; // rows currently matching (filtered and sorted)
@@ -99,14 +101,17 @@
 
   /* ---------- icons ---------- */
 
-  function svg(path, size = 16) {
-    const wrap = document.createElement('span');
-    wrap.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
-    return wrap.firstChild;
+  // Icons come from the sprite at the top of index.html.
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function icon(name) {
+    const s = document.createElementNS(SVG_NS, 'svg');
+    s.setAttribute('class', 'icon');
+    s.setAttribute('aria-hidden', 'true');
+    const u = document.createElementNS(SVG_NS, 'use');
+    u.setAttribute('href', '#i-' + name);
+    s.append(u);
+    return s;
   }
-  const ICON_COPY = '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>';
-  const ICON_CHECK = '<path d="m5 12.5 4.5 4.5L19 7.5"/>';
-  const ICON_SEARCH = '<circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/>';
 
   /* ---------- querying ---------- */
 
@@ -189,9 +194,9 @@
   function copyCin(cin, btn) {
     const done = () => {
       btn.classList.add('done');
-      btn.replaceChildren(svg(ICON_CHECK));
+      btn.replaceChildren(icon('check'));
       els.announce.textContent = `Copied ${cin}`;
-      setTimeout(() => { btn.classList.remove('done'); btn.replaceChildren(svg(ICON_COPY)); }, 1600);
+      setTimeout(() => { btn.classList.remove('done'); btn.replaceChildren(icon('copy')); }, 1600);
     };
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(cin).then(done, () => fallbackCopy(cin) && done());
@@ -231,7 +236,7 @@
     copy.type = 'button';
     copy.title = 'Copy company number';
     copy.setAttribute('aria-label', 'Copy company number ' + c.company_number);
-    copy.append(svg(ICON_COPY));
+    copy.append(icon('copy'));
     copy.addEventListener('click', () => copyCin(c.company_number, copy));
     cinRow.append(cin, copy);
     main.append(cinRow);
@@ -240,7 +245,8 @@
     if (r.via === 'old') tags.append(h('span', 'tag', 'Matched former name'));
     const twins = index.twinCount(c);
     if (twins > 1) {
-      const t = h('button', 'tag tag-btn', `Same name as ${twins - 1} other ${plural(twins - 1, 'company', 'companies')}`);
+      const t = h('button', 'tag tag-btn');
+      t.append(icon('twins'), `Same name as ${twins - 1} other ${plural(twins - 1, 'company', 'companies')}`);
       t.type = 'button';
       t.title = 'Show all companies with this name side by side';
       t.addEventListener('click', () => { setQuery(c.name, false); els.summary.focus(); });
@@ -342,13 +348,13 @@
     if (parts.length) { n.append(...parts); n.hidden = false; }
   }
 
-  function emptyShell(iconPath, title) {
+  function emptyShell(iconName, title) {
     const wrap = h('div', 'empty-inner');
-    const icon = h('div', 'empty-icon');
-    icon.append(svg(iconPath, 24));
+    const badge = h('div', 'empty-icon');
+    badge.append(icon(iconName));
     const t = h('h3');
     t.append(...[].concat(title));
-    wrap.append(icon, t);
+    wrap.append(badge, t);
     return wrap;
   }
 
@@ -368,14 +374,14 @@
     if (!showEmpty) return;
 
     if (kind === 'invalid') {
-      const w = emptyShell(ICON_SEARCH, 'Type a name, a former name or a company number');
+      const w = emptyShell('alert', 'Type a name, a former name or a company number');
       w.append(h('p', '', 'Your search has no letters or numbers in it. Symbols like ! ? - are ignored.'));
       e.append(w);
       return;
     }
 
     if (kind === 'none') {
-      const w = emptyShell(ICON_SEARCH, 'No companies match these filters');
+      const w = emptyShell('alert', 'No companies match these filters');
       w.append(h('p', '', 'Try a different status or state, or clear the filters to see all companies.'));
       const a = h('div', 'actions');
       a.append(actionButton('Clear filters', resetFilters, 'btn btn-primary'));
@@ -385,7 +391,7 @@
     }
 
     // A query with no results.
-    const w = emptyShell(ICON_SEARCH, ['No company matches ', echo(state.q, false)]);
+    const w = emptyShell('alert', ['No company matches ', echo(state.q, false)]);
     const actions = h('div', 'actions');
 
     if (unfilteredCount > 0) {
@@ -467,6 +473,7 @@
     renderSortSelect(hasQuery, sortId);
 
     els.clear.hidden = !state.q;
+    els.landing.hidden = state.q.trim() !== ''; // the landing tiles make way for results while searching
     els.q.setAttribute('aria-invalid', String(kind === 'invalid'));
     renderNote(kind);
 
@@ -511,8 +518,7 @@
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
-  function downloadCsv() {
-    const rows = current.rows;
+  function downloadCsv(rows) {
     if (!rows.length) return;
     const lines = [CSV_COLUMNS.join(',')];
     rows.forEach((r) => lines.push(CSV_COLUMNS.map((k) => csvCell(r.company[k])).join(',')));
@@ -578,7 +584,11 @@
   els.state.addEventListener('change', () => { state.state = els.state.value; state.shown = PAGE_SIZE; render(); });
   els.sort.addEventListener('change', () => { state.sort = els.sort.value; state.shown = PAGE_SIZE; render(); });
   els.reset.addEventListener('click', resetFilters);
-  els.csv.addEventListener('click', downloadCsv);
+  els.csv.addEventListener('click', () => downloadCsv(current.rows));
+  const ALL_ROWS = index.all();
+  $('csv-all').addEventListener('click', () => downloadCsv(ALL_ROWS));
+  $('nav-csv').addEventListener('click', () => downloadCsv(current.rows));
+  $('nav-landing').addEventListener('click', () => { if (els.landing.hidden) setQuery('', false); });
 
   els.more.addEventListener('click', () => {
     const before = Math.min(state.shown, current.rows.length);
@@ -597,6 +607,164 @@
     els.q.focus();
     els.q.select();
   });
+
+  /* ---------- landing page (bento tiles) ---------- */
+
+  // Jump to a search or a filter from a tile, then bring the results into view.
+  function goTo({ q = '', statuses = [], stateName = '' }) {
+    state.q = q.slice(0, MAX_QUERY);
+    state.statuses = new Set(statuses);
+    state.state = stateName;
+    state.shown = PAGE_SIZE;
+    els.q.value = state.q;
+    render();
+    const target = state.q.trim() ? $('top') : els.register;
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    els.summary.focus({ preventScroll: true });
+  }
+
+  const STATUS_COLOR = { active: 'var(--green)', liquidation: 'var(--amber)', amalgamated: 'var(--blue)', strike: 'var(--red)' };
+
+  function buildStats() {
+    $('st-companies').textContent = num(COMPANIES.length);
+    $('st-states').textContent = String(STATES.length);
+    const years = COMPANIES.map((c) => Number(c.incorporated.slice(0, 4)));
+    $('st-years').textContent = `${Math.min(...years)}–${Math.max(...years)}`;
+  }
+
+  function buildStatusTile() {
+    const counts = {};
+    COMPANIES.forEach((c) => { counts[c.status] = (counts[c.status] || 0) + 1; });
+    const bar = $('statusbar');
+    const legend = $('legend');
+    STATUSES.forEach((s) => {
+      const n = counts[s.name] || 0;
+      const label = `${s.name}: ${num(n)} companies. Show them.`;
+
+      const seg = h('button', 'seg', String(n));
+      seg.type = 'button';
+      seg.style.flexGrow = String(n);
+      seg.style.background = STATUS_COLOR[s.cls];
+      seg.title = label;
+      seg.setAttribute('aria-label', label);
+      seg.addEventListener('click', () => goTo({ statuses: [s.name] }));
+      bar.append(seg);
+
+      const li = h('li');
+      const b = h('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', label);
+      b.append(statusBadge(s.name), h('span', 'num', num(n)), h('span', 'pct', Math.round((n / COMPANIES.length) * 100) + '%'));
+      b.addEventListener('click', () => goTo({ statuses: [s.name] }));
+      li.append(b);
+      legend.append(li);
+    });
+  }
+
+  function buildLedger() {
+    const counts = {};
+    COMPANIES.forEach((c) => { counts[c.state] = (counts[c.state] || 0) + 1; });
+    const ul = $('ledger');
+    Object.keys(counts)
+      .sort((a, b) => counts[b] - counts[a] || a.localeCompare(b))
+      .forEach((name) => {
+        const li = h('li');
+        const b = h('button');
+        b.type = 'button';
+        b.title = `Show the ${counts[name]} companies registered in ${name}`;
+        b.append(h('span', 'name', name), h('span', 'leader'), h('span', 'num', String(counts[name])));
+        b.addEventListener('click', () => goTo({ stateName: name }));
+        li.append(b);
+        ul.append(li);
+      });
+  }
+
+  function buildTwins() {
+    const groups = new Map();
+    COMPANIES.forEach((c) => { (groups.get(c.name) || groups.set(c.name, []).get(c.name)).push(c); });
+    let best = null;
+    groups.forEach((list, name) => { if (!best || list.length > best.list.length) best = { name, list }; });
+    if (!best) return;
+    const distinct = new Set(best.list.map((c) => c.state)).size;
+    $('twins-text').textContent = `“${best.name}” is registered ${best.list.length} times, in ${distinct} different states. Each one is a separate company.`;
+    const ul = $('twin-stamps');
+    best.list.forEach((c) => {
+      const li = h('li', '', c.company_number.slice(6, 8));
+      li.title = `${c.state}, ${c.status}`;
+      ul.append(li);
+    });
+    $('twins-go').addEventListener('click', () => goTo({ q: best.name }));
+  }
+
+  function buildCinAnatomy() {
+    const sample = COMPANIES.find((c) => c.company_number === 'U16488TG1997PTC100685') || COMPANIES[0];
+    const m = /^([LU])(\d{5})([A-Z]{2})(\d{4})([A-Z]{3})(\d{6})$/.exec(sample.company_number);
+    if (!m) return;
+    const labels = ['Listed?', 'Industry', 'State', 'Year', 'Type', 'Serial'];
+    const box = $('cin-anatomy');
+    m.slice(1).forEach((chars, i) => {
+      const part = h('div', 'cin-part');
+      part.append(h('span', 'cin-chars', chars), h('span', 'cin-label', labels[i]));
+      box.append(part);
+    });
+    box.setAttribute('aria-label', `Company number ${sample.company_number}: ${m.slice(1).map((c, i) => labels[i] + ' ' + c).join(', ')}`);
+  }
+
+  // The "spelling desk" tile types real searches and shows what the engine really returns.
+  function buildTypewriter() {
+    const textEl = $('tw-text');
+    const resEl = $('tw-result');
+    const samples = ['Kaveria Tradng', 'Vasundra Chemicls', 'blue peak infra', 'Harbourly Electrcals'];
+    const outcomes = samples.map((q) => {
+      const r = index.search(q).results;
+      return { top: r[0] ? r[0].company.name : '', more: Math.max(0, r.length - 1), via: r[0] ? r[0].via : null };
+    });
+    let current = samples[0];
+    $('tw-try').addEventListener('click', () => goTo({ q: current }));
+
+    function showResult(i) {
+      const o = outcomes[i];
+      resEl.textContent = '';
+      resEl.append(o.top);
+      const note = o.via === 'old' ? 'Found by a former name' : o.more > 0 ? `and ${o.more} more with a similar name` : '';
+      if (note) resEl.append(h('small', '', note));
+    }
+
+    if (reduceMotion) { textEl.textContent = samples[0]; showResult(0); return; }
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    (async function loop() {
+      for (let i = 0; ; i = (i + 1) % samples.length) {
+        while (document.hidden || els.landing.hidden) await sleep(700);
+        const s = samples[i];
+        current = s;
+        resEl.textContent = '';
+        for (let k = 1; k <= s.length; k++) { textEl.textContent = s.slice(0, k); await sleep(60 + Math.random() * 60); }
+        await sleep(450);
+        showResult(i);
+        await sleep(2800);
+        for (let k = s.length - 1; k >= 0; k--) { textEl.textContent = s.slice(0, k); await sleep(20); }
+        resEl.textContent = '';
+        await sleep(350);
+      }
+    })();
+  }
+
+  document.querySelectorAll('[data-go-q]').forEach((b) => b.addEventListener('click', () => goTo({ q: b.dataset.goQ })));
+
+  (function setDate() {
+    const d = new Date();
+    const t = $('today');
+    t.textContent = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    t.dateTime = d.toISOString().slice(0, 10);
+  })();
+
+  buildStats();
+  buildStatusTile();
+  buildLedger();
+  buildTwins();
+  buildCinAnatomy();
+  buildTypewriter();
 
   readUrl();
   els.q.value = state.q;
