@@ -205,6 +205,7 @@
   function createIndex(companies) {
     const vocab = new Set();
     const twins = new Map();
+    const twinGroups = new Map(); // normalised name -> every company with that name
     const docs = companies.map((c) => {
       const cin = c.company_number.toUpperCase();
       const name = buildDoc(c.name, cin);
@@ -214,6 +215,8 @@
       }
       const key = name.toks.map((t) => t.n).join(' ');
       twins.set(key, (twins.get(key) || 0) + 1);
+      if (!twinGroups.has(key)) twinGroups.set(key, []);
+      twinGroups.get(key).push(c);
       return { company: c, name, old, cin, twinKey: key };
     });
     const vocabList = [...vocab];
@@ -288,6 +291,12 @@
       return d ? twins.get(d.twinKey) : 1;
     }
 
+    // Every company that has exactly the same name (including the company itself).
+    function twinsOf(company) {
+      const d = docOf.get(company);
+      return d ? twinGroups.get(d.twinKey).slice() : [company];
+    }
+
     // For queries with no result: fix unknown words using the words that exist in the data.
     function suggest(query) {
       const toks = tokenize(String(query || '')).slice(0, MAX_QUERY_TOKENS);
@@ -327,7 +336,7 @@
       return out.sort((a, b) => a.count - b.count).slice(0, 3);
     }
 
-    return { search, all, twinCount, suggest, partials, size: docs.length };
+    return { search, all, twinCount, twinsOf, suggest, partials, size: docs.length };
   }
 
   return { createIndex, tokenize, distance, fold, normToken };

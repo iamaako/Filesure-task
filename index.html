@@ -245,6 +245,27 @@
     </footer>
   </div>
 
+  <!-- Look-alikes: opens over the page so nothing behind it changes -->
+  <dialog class="modal" id="twins-dialog" aria-labelledby="twins-title">
+    <div class="modal-card">
+      <header class="modal-head">
+        <div class="modal-titles">
+          <p class="tile-kicker"><svg class="icon" aria-hidden="true"><use href="#i-twins"/></svg>Look-alikes</p>
+          <h2 id="twins-title"></h2>
+          <p class="modal-sub" id="twins-sub"></p>
+        </div>
+        <button type="button" class="modal-close" id="twins-close" aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <ul class="twin-cards" id="twin-cards"></ul>
+      <footer class="modal-foot">
+        <button type="button" class="btn" id="twins-list">Show them in the list <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button type="button" class="btn btn-primary" id="twins-done">Done</button>
+      </footer>
+    </div>
+  </dialog>
+
   <div class="sr-only" id="announce" role="status" aria-live="polite"></div>
 
   <script src="js/data.js"></script>

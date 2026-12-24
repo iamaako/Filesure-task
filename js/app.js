@@ -212,6 +212,32 @@
     return ok;
   }
 
+  function copyButton(cin) {
+    const b = h('button', 'copy-btn');
+    b.type = 'button';
+    b.title = 'Copy company number';
+    b.setAttribute('aria-label', 'Copy company number ' + cin);
+    b.append(icon('copy'));
+    b.addEventListener('click', () => copyCin(cin, b));
+    return b;
+  }
+
+  // A labelled value, as used in result rows and in the look-alike cards.
+  function factEl(cls, label, valueNode) {
+    const d = h('div', 'fact ' + cls);
+    d.append(h('dt', '', label));
+    const dd = h('dd');
+    dd.append(valueNode);
+    d.append(dd);
+    return d;
+  }
+
+  function capitalNode(n) {
+    const s = h('span', '', fmtCapital(n));
+    s.title = '₹' + num(n);
+    return s;
+  }
+
   function renderRow(r) {
     const c = r.company;
     const m = r.match || {};
@@ -232,13 +258,7 @@
     const cinRow = h('div', 'c-cin-row');
     const cin = h('code', 'cin');
     cin.append(highlightRanges(c.company_number, m.cin));
-    const copy = h('button', 'copy-btn');
-    copy.type = 'button';
-    copy.title = 'Copy company number';
-    copy.setAttribute('aria-label', 'Copy company number ' + c.company_number);
-    copy.append(icon('copy'));
-    copy.addEventListener('click', () => copyCin(c.company_number, copy));
-    cinRow.append(cin, copy);
+    cinRow.append(cin, copyButton(c.company_number));
     main.append(cinRow);
 
     const tags = h('div', 'c-tags');
@@ -248,28 +268,19 @@
       const t = h('button', 'tag tag-btn');
       t.append(icon('twins'), `Same name as ${twins - 1} other ${plural(twins - 1, 'company', 'companies')}`);
       t.type = 'button';
-      t.title = 'Show all companies with this name side by side';
-      t.addEventListener('click', () => { setQuery(c.name, false); els.summary.focus(); });
+      t.title = 'Compare all companies with this name';
+      t.setAttribute('aria-haspopup', 'dialog');
+      t.addEventListener('click', () => openTwins(c, true));
       tags.append(t);
     }
     if (tags.children.length) main.append(tags);
 
     const facts = h('dl', 'c-facts');
-    const fact = (cls, label, valueNode) => {
-      const d = h('div', 'fact ' + cls);
-      d.append(h('dt', '', label));
-      const dd = h('dd');
-      dd.append(valueNode);
-      d.append(dd);
-      return d;
-    };
-    const cap = h('span', '', fmtCapital(c.paid_up_capital_inr));
-    cap.title = '₹' + num(c.paid_up_capital_inr);
     facts.append(
-      fact('f-state', 'State', document.createTextNode(c.state)),
-      fact('f-inc', 'Incorporated', document.createTextNode(fmtDate(c.incorporated))),
-      fact('f-cap', 'Paid-up capital', cap),
-      fact('f-status', 'Status', statusBadge(c.status))
+      factEl('f-state', 'State', document.createTextNode(c.state)),
+      factEl('f-inc', 'Incorporated', document.createTextNode(fmtDate(c.incorporated))),
+      factEl('f-cap', 'Paid-up capital', capitalNode(c.paid_up_capital_inr)),
+      factEl('f-status', 'Status', statusBadge(c.status))
     );
 
     li.append(main, facts);
@@ -608,6 +619,60 @@
     els.q.select();
   });
 
+  /* ---------- look-alikes dialog ---------- */
+
+  const dlg = $('twins-dialog');
+  let dialogName = '';
+
+  function twinCard(c, selected) {
+    const li = h('li', 'twin-card' + (selected ? ' is-selected' : ''));
+    const top = h('div', 'tc-top');
+    top.append(statusBadge(c.status));
+    if (selected) top.append(h('span', 'tag', 'The one you clicked'));
+    li.append(top);
+
+    const cinRow = h('div', 'c-cin-row');
+    cinRow.append(h('code', 'cin', c.company_number), copyButton(c.company_number));
+    li.append(cinRow);
+
+    if (c.old_name) {
+      const p = h('p', 'c-former');
+      p.append(h('span', 'lbl', 'Formerly'), c.old_name);
+      li.append(p);
+    }
+
+    const facts = h('dl', 'tc-facts');
+    facts.append(
+      factEl('', 'State', document.createTextNode(c.state)),
+      factEl('', 'Incorporated', document.createTextNode(fmtDate(c.incorporated))),
+      factEl('', 'Paid-up capital', capitalNode(c.paid_up_capital_inr))
+    );
+    li.append(facts);
+    return li;
+  }
+
+  // Opens over the page, so the list, filters and landing tiles behind it stay exactly as they were.
+  function openTwins(company, markSelected) {
+    const order = STATUSES.map((s) => s.name);
+    const list = index.twinsOf(company).sort((a, b) =>
+      (b === company) - (a === company) ||
+      order.indexOf(a.status) - order.indexOf(b.status) ||
+      b.incorporated.localeCompare(a.incorporated));
+    dialogName = company.name;
+    $('twins-title').textContent = company.name;
+    $('twins-sub').textContent = `${list.length} separate companies share this exact name. Here is what tells them apart.`;
+    const ul = $('twin-cards');
+    ul.textContent = '';
+    list.forEach((c) => ul.append(twinCard(c, markSelected && c === company)));
+    ul.scrollTop = 0;
+    if (!dlg.open) dlg.showModal();
+  }
+
+  $('twins-close').addEventListener('click', () => dlg.close());
+  $('twins-done').addEventListener('click', () => dlg.close());
+  $('twins-list').addEventListener('click', () => { dlg.close(); goTo({ q: dialogName }); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // click on the dark backdrop
+
   /* ---------- landing page (bento tiles) ---------- */
 
   // Jump to a search or a filter from a tile, then bring the results into view.
@@ -693,7 +758,7 @@
       li.title = `${c.state}, ${c.status}`;
       ul.append(li);
     });
-    $('twins-go').addEventListener('click', () => goTo({ q: best.name }));
+    $('twins-go').addEventListener('click', () => openTwins(best.list[0], false));
   }
 
   function buildCinAnatomy() {

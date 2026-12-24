@@ -151,6 +151,15 @@ test('twin counts', () => {
   assert.equal(index.twinCount(KAVERIYA[0]), 5);
 });
 
+test('twinsOf lists every company with the same name, and only those', () => {
+  const list = index.twinsOf(KAVERIYA[2]);
+  assert.equal(list.length, 5);
+  assert.ok(list.includes(KAVERIYA[2]));
+  assert.ok(list.every((c) => c.name === 'Kaveriya Trading Private Limited'));
+  const loner = companies.find((c) => index.twinCount(c) === 1);
+  assert.deepEqual(index.twinsOf(loner), [loner]);
+});
+
 // Property tests: every one of the 600 companies can be found.
 function typo(word) {
   if (word.length < 5) return word;

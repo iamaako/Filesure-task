@@ -48,6 +48,7 @@ What the data forced:
 - The logo is a round seal with a slab-serif F, drawn as an SVG. The icons are one hand-drawn line set in a single sprite at the top of `index.html`.
 - The landing tiles are real, not mock-ups. The typewriter tile types searches and shows what the search engine returns. The status bar, state ledger, look-alikes and company-number tiles are all computed from the data, and each one is a shortcut into the results.
 - The empty page also has four clickable examples (a spelling mistake, a former name, a company number, split words) so a first-time visitor sees what the search can do without reading anything.
+- "Same name as N others" opens a dialog (a native `<dialog>`) with one card per look-alike: CIN, state, incorporation date, capital, status and former name. The list, filters and tiles behind it never change, Esc or a click outside closes it, and focus returns to the button. "Show them in the list" is there if you do want the search to change.
 - Status is a rubber stamp in four ink colours. The word is always printed, so colour is never the only signal.
 - Matched words are highlighted. A solid highlight is an exact match and a dotted underline is a close spelling. When nothing matches exactly, the page says so and offers the corrected spelling.
 - Status is shown as a coloured dot plus a text label, never colour alone.
